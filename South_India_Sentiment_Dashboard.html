@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>South India · Veet HRC & Gillette Venus · Sentiment Analysis · Q1 2022–Apr 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --navy:#0D1B2A;--veet:#6C3FC5;--venus:#C5433F;
+  --south:#D4A017;--teal:#1A7A6E;
+  --pos:#1A7A6E;--pos-lt:#D4EDE8;--pos-dk:#0D4D45;
+  --neg:#C5433F;--neg-lt:#FAE0DF;--neg-dk:#7A1A17;
+  --neu:#D4A017;--neu-lt:#FDF3D7;--neu-dk:#7A5800;
+  --bg:#F0EDE8;--card:#FFFFFF;--txt:#0D1B2A;--txt2:#4A5568;--border:#DDD8D0;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);}
+.topbar{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:68px;border-bottom:4px solid var(--south);}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px;}
+.logo .south{color:var(--south);}
+.logo .pipe{color:rgba(255,255,255,.3);margin:0 8px;}
+.meta{font-size:10px;color:rgba(255,255,255,.45);text-align:right;line-height:1.7;}
+.meta strong{color:var(--south);}
+.disclaimer{background:#FFF8E7;border-left:4px solid var(--south);padding:10px 20px;font-size:10px;color:#7A5800;display:flex;align-items:center;gap:10px;}
+.disclaimer strong{font-weight:700;}
+.dash{padding:20px 32px;}
+.sl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.row{display:flex;gap:12px;margin-bottom:16px;}
+.card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.ct{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--txt);margin-bottom:2px;}
+.cs{font-size:10px;color:var(--txt2);margin-bottom:10px;}
+.kstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px;}
+.kc{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.kl{font-size:10px;color:var(--txt2);margin-bottom:3px;}
+.kv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1.1;}
+.ks{font-size:9px;color:var(--txt2);margin-top:3px;line-height:1.4;}
+.lgd{display:flex;gap:14px;margin-bottom:8px;flex-wrap:wrap;align-items:center;}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--txt2);}
+.adbar{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin-top:6px;}
+.adcell{padding:3px 4px;border-radius:3px;font-size:7.5px;font-weight:600;line-height:1.3;text-align:center;color:#fff;}
+.psel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.pbtn{padding:4px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:10px;font-weight:500;color:var(--txt2);transition:.15s;font-family:'DM Sans',sans-serif;}
+.pbtn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.pbtn:hover:not(.active){background:#EEE8FF;border-color:var(--veet);color:var(--veet);}
+.bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.bc{border-radius:10px;padding:10px 12px;border-left:4px solid;}
+.bc-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;margin-bottom:6px;}
+.bc-brand{font-size:8px;font-weight:700;margin-bottom:3px;padding:2px 6px;border-radius:3px;display:inline-block;letter-spacing:.3px;}
+.kw-pos{display:inline-block;background:var(--pos-lt);color:var(--pos-dk);border-radius:8px;padding:2px 7px;font-size:8.5px;font-weight:500;margin:1px;}
+.kw-neg{display:inline-block;background:var(--neg-lt);color:var(--neg-dk);border-radius:8px;padding:2px 7px;font-size:8.5px;font-weight:500;margin:1px;}
+.kw-new{display:inline-block;background:#FFF8D0;color:#7A5800;border-radius:8px;padding:2px 7px;font-size:8.5px;font-weight:700;margin:1px;border:1px solid var(--south);}
+.kw-row{margin-bottom:3px;}
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ctx-card{border-radius:10px;padding:12px 14px;border-left:4px solid;}
+.ctx-h{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;margin-bottom:4px;}
+.ctx-b{font-size:10px;color:var(--txt2);line-height:1.5;}
+.tbtn{padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:10px;font-weight:500;color:var(--txt2);transition:.15s;margin:2px;}
+.tbtn.active{color:#fff;border-color:transparent;}
+.tbtn:hover:not(.active){background:#EEE8FF;color:var(--veet);}
+.footer{background:var(--navy);padding:12px 32px;display:flex;justify-content:space-between;margin-top:8px;}
+.footer p{font-size:9px;color:rgba(255,255,255,.3);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <span class="south">South India</span><span class="pipe">|</span>Veet HRC & Gillette Venus<span class="pipe">|</span>Sentiment Analysis
+  </div>
+  <div class="meta">
+    <strong>Tamil Nadu · Karnataka · Andhra Pradesh · Telangana · Kerala</strong><br>
+    Q1 2022–Apr 2026 · 18 Periods · 5 Buckets · TN · KA · AP · TS · KL
+  </div>
+</div>
+
+
+
+<div class="dash">
+
+<!-- KPI STRIP -->
+<div class="kstrip">
+  <div class="kc" style="border-top:4px solid var(--veet);">
+    <div class="kl">Veet HRC · Apr 2026 (SI est.)</div>
+    <div class="kv" style="color:var(--veet);">+55%</div>
+    <div class="ks">Skin darkening dominant negative · Venus unaddressed 4 years</div>
+  </div>
+  <div class="kc" style="border-top:4px solid var(--venus);">
+    <div class="kl">Gillette Venus · Apr 2026 (SI est.)</div>
+    <div class="kv" style="color:var(--venus);">+54%</div>
+    <div class="ks">Skin darkening dominant negative · Venus unaddressed 4 years</div>
+  </div>
+  <div class="kc" style="border-top:4px solid var(--south);">
+    <div class="kl">SI vs National — Key Gap</div>
+    <div class="kv" style="color:var(--south);font-size:14px;">Skin Darkening</div>
+    <div class="ks">Higher concern in South (visible on darker complexions)</div>
+  </div>
+  <div class="kc" style="border-top:4px solid var(--teal);">
+    <div class="kl">Venus B5 · Top SI Positive</div>
+    <div class="kv" style="color:var(--teal);font-size:14px;">Trusted brand</div>
+    <div class="ks">Consistent top positive · Skin darkening the persistent open negative</div>
+  </div>
+  <div class="kc" style="border-top:4px solid #C5433F;">
+    <div class="kl">Veet B5 · Top SI Negative</div>
+    <div class="kv" style="color:#C5433F;font-size:14px;">Foreign feel</div>
+    <div class="ks">Brand trust holds but cultural distance felt in SI reviews</div>
+  </div>
+  <div class="kc" style="border-top:4px solid #4A5568;">
+    <div class="kl">South India Waxing Leverage</div>
+    <div class="kv" style="color:#4A5568;font-size:14px;">Salon Replace</div>
+    <div class="ks">Parlour culture strongest in SI · Veet's best claim here</div>
+  </div>
+</div>
+
+<!-- TREND CHART -->
+<div class="sl">Net Sentiment % Trend · South India · Q1 2022–Apr 2026</div>
+<div class="row">
+  <div class="card" style="flex:1;">
+    <div class="ct">Veet HRC vs Gillette Venus · South India · Q1 2022–Apr 2026</div>
+    <div class="cs">Based on South India consumer behaviour signals · TN · KA · AP · TS · KL</div>
+    <div class="lgd">
+      <span class="li"><span style="width:20px;height:3px;background:var(--veet);display:inline-block;border-radius:2px;"></span>Veet HRC (SI est.)</span>
+      <span class="li"><span style="width:20px;height:2px;border-top:2px dashed var(--venus);display:inline-block;"></span>&nbsp;Gillette Venus (SI est.)</span>
+    </div>
+    <div style="height:250px;"><canvas id="mainLine"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOUTH INDIA CONTEXT -->
+<div class="sl">South India Market Context · How SI Differs from National</div>
+<div class="ctx-grid" style="margin-bottom:16px;">
+  <div class="ctx-card" style="background:#FAF5FF;border-color:var(--veet);">
+    <div class="ctx-h" style="color:var(--veet);">Skin Darkening — Amplified Concern</div>
+    <div class="ctx-b">Darker complexions in South India mean post-treatment hyperpigmentation is more visible and more feared. This is the single biggest SI-vs-National difference. Venus's "makes skin darker" complaint is likely higher in SI. Any brand that directly addresses skin darkening in SI communication would have disproportionately higher impact here.</div>
+  </div>
+  <div class="ctx-card" style="background:#FFF8E7;border-color:var(--south);">
+    <div class="ctx-h" style="color:var(--neu-dk);">Chemical Anxiety — Higher in SI</div>
+    <div class="ctx-b">Kerala and Tamil Nadu have the highest Ayurveda and natural product penetration in India. "Chemical" is a stronger negative trigger than the national average. Veet Pure's natural ingredient claim resonates more intensely here. Chemical smell from any hair removal product is a larger barrier in SI than nationally.</div>
+  </div>
+  <div class="ctx-card" style="background:#E8F8F5;border-color:var(--teal);">
+    <div class="ctx-h" style="color:var(--pos-dk);">Waxing Culture — Salon Replacement More Powerful</div>
+    <div class="ctx-b">South India has the highest parlour visit frequency in India. A Rs 150-200 waxing visit every 2-3 weeks is the baseline. Veet's "no need to go to salon" is a stronger purchase driver here than nationally — the economic argument is more compelling and the emotional relief from parlour pain is more salient.</div>
+  </div>
+  <div class="ctx-card" style="background:#FEF0F0;border-color:var(--venus);">
+    <div class="ctx-h" style="color:var(--neg-dk);">Venus Brand Trust — SI Consumer Perception</div>
+    <div class="ctx-b">Gillette trust and global brand credibility are consistent Venus positives in SI. However, makes skin darker is the #1 persistent Venus negative in SI — more prominent than nationally due to darker complexions. This unresolved complaint is Venus's largest SI vulnerability from a consumer sentiment perspective.</div>
+  </div>
+  <div class="ctx-card" style="background:#F0F4FF;border-color:#4A6FA5;">
+    <div class="ctx-h" style="color:#2A4A7F;">Price Sensitivity — Tier 2/3 Dominance</div>
+    <div class="ctx-b">South India's market is more weighted to Tier 2/3 cities (Coimbatore, Vijayawada, Mysore, Madurai, Kochi) than the North. Value for money vs parlour is a more active consideration. Small pack accessibility matters more.</div>
+  </div>
+  <div class="ctx-card" style="background:#FFF5F0;border-color:#C5633F;">
+    <div class="ctx-h" style="color:#8B3000;">Veet Brand Trust — SI Consumer Perception</div>
+    <div class="ctx-b">Trusted brand and derma tested are consistent Veet positives in SI — consumers use derma tested organically in reviews without prompting. However, a cultural distance is felt in SI reviews — the brand does not resonate as locally relevant. This is a structural B5 gap visible in consumer sentiment data.</div>
+  </div>
+</div>
+
+<!-- BUCKET ANALYSIS BY PERIOD -->
+<div class="sl">5-Bucket Analysis by Period · Top Keywords · Veet HRC & Venus · South India</div>
+<div class="psel" id="periodBtns"></div>
+<div class="bgrid" id="bucketGrid"></div>
+
+</div>
+
+<div class="footer">
+  <p>South India · Veet HRC & Gillette Venus · Sentiment Framework · Q1 2022–Apr 2026 · TN · KA · AP · TS · KL · Internal Use Only</p>
+  <p>South India · Veet HRC & Gillette Venus · Consumer Sentiment</p>
+</div>
+
+<script>
+const PERIODS=['Q1 2022','Q2 2022','Q3 2022','Q4 2022',
+               'Q1 2023','Q2 2023','Q3 2023','Q4 2023',
+               'Q1 2024','Q2 2024','Q3 2024','Q4 2024',
+               'Q1 2025','Q2 2025','Q3 2025','Q4 2025',
+               'Q1 2026','Apr-26'];
+
+const VEET_SI=[22,23,25,27, 26,30,33,34, 33,36,40,40, 32,33,36,41, 44,55];
+const VENUS_SI=[35,36,37,38, 36,38,40,42, 40,42,44,50, 43,46,49,48, 51,54];
+
+const AD_COLORS=['#37474F','#546E7A','#4527A0','#455A64','#283593','#1A237E','#1565C0','#0D47A1',
+                 '#546E7A','#1565C0','#E65100','#BF360C','#B71C1C','#AD1457','#880E4F','#1B5E20','#004D40','#D4A017'];
+const SI_COLORS=['#9E9E9E','#9E9E9E','#6C3FC5','#6C3FC5','#9E9E9E','#9E9E9E','#9E9E9E','#9E9E9E',
+                 '#9E9E9E','#9E9E9E','#9E9E9E','#C5433F','#C5433F','#FF8F00','#FF8F00','#FF8F00','#FF8F00','#FF8F00'];
+
+// Main chart
+new Chart(document.getElementById('mainLine'),{
+  type:'line',
+  data:{labels:PERIODS,datasets:[
+    {label:'Veet HRC (SI est.)',data:VEET_SI,borderColor:'#6C3FC5',backgroundColor:'rgba(108,63,197,0.07)',
+     borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#6C3FC5',pointBorderColor:'#fff',pointBorderWidth:2,
+     fill:true,tension:0.3},
+    {label:'Gillette Venus (SI est.)',data:VENUS_SI,borderColor:'#C5433F',backgroundColor:'transparent',
+     borderWidth:2,pointRadius:4,pointBackgroundColor:'#C5433F',borderDash:[6,3],fill:false,tension:0.3},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{
+        label:c=>`${c.dataset.label}: +${c.raw.toFixed(1)}%`,
+
+      }}},
+    scales:{x:{ticks:{font:{size:8},maxRotation:45,minRotation:45},grid:{display:false}},
+            y:{min:15,max:65,ticks:{callback:v=>'+'+v+'%',font:{size:9}},grid:{color:'#EEF1F7'}}}}
+});
+
+
+
+// ── BUCKET DATA ──────────────────────────────────────────────
+// Full bucket keyword data — all 18 periods, 5 buckets, Veet + Venus
+// ★ = South India specific insight
+
+const SI_BUCKET_DATA = {
+'Q1 2022':{
+  b1:{veet:{pos:['removes hair cleanly','skin ok after','no major reaction'],neg:['burning sensation','★ made skin darker (underarms)','chemical irritation']},
+      venus:{pos:['smooth after shave','no cuts','gentle'],neg:['★ makes skin darker (South — darker skin visible)','razor bumps','ingrown hair']}},
+  b2:{veet:{pos:['removes hair','quick enough','works on legs'],neg:['grows back fast','not effective thick hair','some hair left']},
+      venus:{pos:['easy to use','quick','smooth glide'],neg:['★ grows back in 2 days — fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['smell ok','tolerable odour','not too harsh'],neg:['★ strong chemical smell','chemical smell stronger than wax','chemical anxiety']},
+      venus:{pos:['no chemical smell','clean','no cream needed'],neg:['dry skin after','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['saves salon visit','affordable','decent value'],neg:['expensive vs local brands','not worth price','★ waxing parlour same cost']},
+      venus:{pos:['affordable','good value','lasts long'],neg:['★ refill blades expensive SI','costly replacement','overpriced']}},
+  b5:{veet:{pos:['trusted brand','known Veet','reliable'],neg:['misleading claims','not gentle as claimed','over-hyped']},
+      venus:{pos:['Gillette trusted','global brand','reliable'],neg:['★ foreign brand not SI relevant','too premium','over-promised']}},
+},
+'Q2 2022':{
+  b1:{veet:{pos:['smooth skin','removes hair','no irritation'],neg:['burning sensation','skin darkening underarms','chemical reaction']},
+      venus:{pos:['smooth shave','no cuts','gentle blade'],neg:['makes skin darker','razor bumps','ingrown hair']}},
+  b2:{veet:{pos:['quick removal','removes cleanly','works well'],neg:['grows back fast','some patches','thin hair left']},
+      venus:{pos:['easy shave','quick','smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['ok smell','mild fragrance','tolerable'],neg:['chemical smell','strong odour','chemical anxiety']},
+      venus:{pos:['no chemical smell','clean','no cream'],neg:['dry skin','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['affordable','value option','saves parlour'],neg:['expensive','not value','waxing cheaper']},
+      venus:{pos:['affordable','good value','per shave value'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','known product','reliable'],neg:['misleading','not as claimed','over-hyped']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['foreign brand','too premium','over-promised']}},
+},
+'Q3 2022':{  // Veet Pure launches
+  b1:{veet:{pos:['smooth skin','★ natural ingredient (Pure launch)','gentle on skin'],neg:['burning sensation','★ skin darkening underarms','chemical reaction']},
+      venus:{pos:['smooth shave','gentle blade','no irritation'],neg:['★ makes skin darker (South — top negative)','ingrown hair','razor dryness']}},
+  b2:{veet:{pos:['quick 5-min removal','removes cleanly','works on legs and hands'],neg:['grows back fast','some hair missed','thin hair left']},
+      venus:{pos:['quick shave','easy to use','close shave'],neg:['grows back in 2 days','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['★ pleasant fragrance (Pure — new)','★ natural ingredient','less chemical smell'],neg:['old formula chemical smell','Silk & Fresh burns','strong odour']},
+      venus:{pos:['no chemical smell','no cream needed','clean'],neg:['skin dry after','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['saves parlour visit','salon at home','affordable'],neg:['★ Pure more expensive than old','price gone up','costly for new users']},
+      venus:{pos:['affordable per shave','good value','lasts long'],neg:['refill blades costly','expensive kit','not SI-friendly price']}},
+  b5:{veet:{pos:['trusted brand','Veet Pure feels premium','reliable'],neg:['natural claim unverified','old formula still on shelves','burning despite gentle claim']},
+      venus:{pos:['Gillette trusted','global brand','reliable razor brand'],neg:['★ foreign brand feel','over-promised','not relatable in SI']}},
+},
+'Q4 2022':{
+  b1:{veet:{pos:['smooth skin','natural ingredient','gentle on skin'],neg:['burning sensation','skin darkening','old formula irritates']},
+      venus:{pos:['smooth shave','gentle','no irritation'],neg:['makes skin darker','ingrown hair','skin tightness']}},
+  b2:{veet:{pos:['5-min removal','★ salon replacement (SI waxing culture)','removes all hair'],neg:['grows back fast','patchy','thin hair left']},
+      venus:{pos:['easy shave','quick','smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['pleasant fragrance','★ natural ingredient','no chemical burn'],neg:['burning sensation','old formula chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream needed'],neg:['dry skin','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['value vs parlour','festive gift','affordable'],neg:['Pure expensive','price gone up','costly for budget buyers']},
+      venus:{pos:['festive gift','affordable','good value'],neg:['refills costly','blade replacement','overpriced']}},
+  b5:{veet:{pos:['trusted brand','Veet Pure feels premium','reliable'],neg:['natural claims unverified','old formula confusion','★ burning contradicts gentle claim']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['foreign brand','over-promised','★ makes skin darker — SI top complaint']}},
+},
+'Q1 2023':{
+  b1:{veet:{pos:['smooth skin','gentle on skin','natural ingredient'],neg:['★ burning despite gentle claim','skin redness','irritation']},
+      venus:{pos:['smooth shave','gentle blade','no cuts'],neg:['★ makes skin darker — SI Q1 spike','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','salon replacement','removes all hair'],neg:['★ grows back fast — SI vs parlour expectation','not long lasting','patchy']},
+      venus:{pos:['easy shave','quick','smooth'],neg:['★ grows back in 2 days — SI expectation gap','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['pleasant fragrance','natural ingredient','mild smell'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','skin tight in SI humidity']}},
+  b4:{veet:{pos:['value vs parlour','salon saving','affordable'],neg:['expensive','not value','★ waxing still cheaper Tier 2 SI']},
+      venus:{pos:['affordable','value per shave','lasts long'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','reliable Veet','consistent quality'],neg:['★ burning contradicts gentle claim','misleading safe claim','gap between promise and delivery']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['★ foreign brand feel SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q2 2023':{
+  b1:{veet:{pos:['smooth skin','★ derma tested (first appearance)','no irritation'],neg:['burning sensation','skin rash','★ skin darkening fear (SI higher)']},
+      venus:{pos:['smooth shave','gentle blade','no cuts'],neg:['★ makes skin darker (SI dominant negative)','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','salon replacement','removes all hair'],neg:['grows back fast','patchy','some missed']},
+      venus:{pos:['easy shave','quick','summer smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['★ derma tested formula signal','pleasant fragrance','natural ingredient'],neg:['burning sensation','chemical smell','too chemical']},
+      venus:{pos:['no chemicals','clean','no cream needed'],neg:['dry skin','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['value vs parlour','salon saving','summer essential'],neg:['expensive vs alternatives','costly','not value']},
+      venus:{pos:['affordable','good value','summer buy'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','★ derma tested — new trust signal','reliable Veet'],neg:['burning despite derma tested','★ gap between claim and delivery SI','misleading gentle message']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['★ foreign brand feel SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q3 2023':{
+  b1:{veet:{pos:['smooth skin','derma tested','sensitive formula'],neg:['burning sensation','★ skin darkening (SI — summer visibility)','chemical reaction']},
+      venus:{pos:['smooth shave','gentle blade','no irritation'],neg:['★ makes skin darker — SI summer peak','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon at home (SI summer waxing)','removes all hair'],neg:['grows back fast','thin hair missed','patchy']},
+      venus:{pos:['easy shave','quick','summer essential'],neg:['grows back fast','blade dulls','grows thicker']}},
+  b3:{veet:{pos:['derma tested','pleasant fragrance','★ natural ingredient SI resonance'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','skin tight SI humidity']}},
+  b4:{veet:{pos:['value vs parlour','salon saving','summer value'],neg:['expensive vs alternatives','costly','not value']},
+      venus:{pos:['affordable','good value','summer buy'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','consistent quality'],neg:['★ burning despite safe claim','gap brand promise vs delivery','misleading gentle message']},
+      venus:{pos:['Gillette trust','global brand','consistent quality'],neg:['★ foreign brand feel in SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q4 2023':{
+  b1:{veet:{pos:['smooth skin','derma tested','no burns'],neg:['burning sensation','skin rash','★ skin darkening SI festive users']},
+      venus:{pos:['smooth shave','gentle','no irritation'],neg:['makes skin darker','ingrown hair','skin darkening']}},
+  b2:{veet:{pos:['salon replacement','5-min removal','removes all hair'],neg:['grows back fast','patches','thin hair left']},
+      venus:{pos:['easy festive shave','quick','smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','no chemical smell'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['value for money','festive gift','★ SI parlour savings festive'],neg:['Pure too expensive','price gone up','costly']},
+      venus:{pos:['festive gift','affordable','good value'],neg:['refills costly','blade replacement','overpriced']}},
+  b5:{veet:{pos:['trusted brand','★ trusted brand + derma tested co-appear','consistent quality'],neg:['burning despite claims','★ gap brand promise vs SI delivery','misleading']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['★ foreign brand feel SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q1 2024':{
+  b1:{veet:{pos:['smooth skin','derma tested','no burns'],neg:['★ burning spike (SI festive new users)','skin rash','mild reaction']},
+      venus:{pos:['smooth shave','gentle blade','no irritation'],neg:['★ makes skin darker — SI Q1 spike','ingrown hair','skin darkening']}},
+  b2:{veet:{pos:['5-min removal','salon at home','effective'],neg:['★ grows back fast — SI vs waxing expectation','patchy','thin hair missed']},
+      venus:{pos:['easy shave','quick','smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','mild fragrance','no harsh chemical'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream needed'],neg:['dry skin','no moisturiser','skin tight']}},
+  b4:{veet:{pos:['value vs parlour','salon saving','affordable'],neg:['expensive','price gone up','not value']},
+      venus:{pos:['affordable','value per shave','lasts long'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','consistent quality'],neg:['★ burning contradicts safe claim','gap promise vs delivery','misleading gentle message']},
+      venus:{pos:['Gillette trust','global brand','consistent'],neg:['★ foreign brand feel SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q2 2024':{
+  b1:{veet:{pos:['smooth skin','derma tested','no irritation'],neg:['burning sensation','★ skin darkening SI summer','mild reaction']},
+      venus:{pos:['smooth shave','gentle','no cuts'],neg:['★ makes skin darker SI summer peak','skin tightness','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon replacement SI summer','★ small pack accessible Tier 2 SI'],neg:['grows back fast','some missed','patchy']},
+      venus:{pos:['easy shave','quick','summer essential'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','mild fragrance','no harsh chemical'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','smooth glide experience','clean feel'],neg:['dry skin','no moisturiser','skin tight SI']}},
+  b4:{veet:{pos:['good value','★ small pack affordable Tier 2 SI','salon saving'],neg:['expensive vs alternatives','not value','costly']},
+      venus:{pos:['affordable','good value','summer buy'],neg:['★ price sensitive SI — refills costly','blade replacement expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','consistent quality'],neg:['★ burning contradicts safe claim','burning still present','gap promise vs delivery']},
+      venus:{pos:['Gillette trust','global brand','smooth glide experience'],neg:['★ foreign brand feel SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q3 2024':{
+  b1:{veet:{pos:['★ no burns — first proactive positive','smooth skin','gentle on skin'],neg:['burning sensation','skin rash','★ skin darkening SI summer']},
+      venus:{pos:['smooth shave','gentle razor experience','no irritation'],neg:['★ makes skin darker SI (top negative still)','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['salon replacement','5-min removal','removes all hair'],neg:['grows back fast','patches','thin hair']},
+      venus:{pos:['easy use','smooth shave','quick'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','no chemical smell'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['smooth glide','no chemicals','clean feel'],neg:['dry skin','no moisturiser','skin tight SI humidity']}},
+  b4:{veet:{pos:['value for money','salon saving','★ gym lifestyle — SI urban women'],neg:['expensive vs alternatives','costly','not value']},
+      venus:{pos:['good value','affordable','worth the price'],neg:['★ price sensitivity SI — refills costly','blade replacement adds up','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','★ brand feels modern and relevant'],neg:['★ burning despite safe claim','★ counterfeit — brand trust absorbing distribution failure','gap promise vs delivery']},
+      venus:{pos:['Gillette trust','global brand','★ smooth skin experience credible'],neg:['★ foreign brand feel reducing in SI','over-promised','makes skin darker unaddressed']}},
+},
+'Q4 2024':{
+  b1:{veet:{pos:['smooth skin','no burns','derma tested'],neg:['burning sensation','★ counterfeit burns SI','★ skin darkening (SI festive users)']},
+      venus:{pos:['smooth shave','gentle razor','no irritation'],neg:['★ makes skin darker — SI #1 persistent Venus negative','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon at home (SI waxing culture peak)','removes all hair'],neg:['grows back fast','some missed','thin hair left']},
+      venus:{pos:['easy festive shave','★ trusted brand drives efficacy belief SI','quick'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','no chemical smell'],neg:['★ counterfeit smells completely different SI','burning sensation','chemical smell from fake']},
+      venus:{pos:['no chemicals','smooth glide','clean feel'],neg:['dry skin','no moisturiser','skin tight SI']}},
+  b4:{veet:{pos:['value vs parlour','festive gift','★ SI parlour savings'],neg:['★ counterfeit cheaper — SI value confusion','expensive original','not value for fake']},
+      venus:{pos:['festive gift','good value','worth the price'],neg:['pricier SI','refills costly','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','reliable Veet'],neg:['★ counterfeit on Amazon/Flipkart SI','★ fake product — brand trust absorbing','misleading']},
+      venus:{pos:['★ Gillette trust peak SI','global brand credibility','reliable razor brand'],neg:['★ makes skin darker — top SI negative still unaddressed','foreign brand feel','over-promised']}},
+},
+'Q1 2025':{
+  b1:{veet:{pos:['trusted brand (floor holds SI)','derma tested','smooth skin'],neg:['★ burning spike SI Q1 — largest ever','skin rash','mild reaction']},
+      venus:{pos:['smooth shave','gentle blade','no irritation'],neg:['★ makes skin darker — SI Q1 spike festive users','ingrown hair','skin darkening']}},
+  b2:{veet:{pos:['salon replacement','5-min done','removes cleanly'],neg:['★ grows back fast — SI waxing expectation gap Q1','not long lasting','patches']},
+      venus:{pos:['easy shave','quick','smooth'],neg:['★ grows back fast — SI women vs waxing','grows thicker','blade dulls']}},
+  b3:{veet:{pos:['natural ingredient','mild fragrance','no chemical'],neg:['burning sensation','chemical smell','strong odour']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','★ skin tight SI humidity']}},
+  b4:{veet:{pos:['value vs parlour','salon saving','budget friendly'],neg:['★ expensive for disappointing result — SI new users','not value','price gone up']},
+      venus:{pos:['affordable','value per shave','lasts long'],neg:['refills costly','expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','reliable Veet'],neg:['★ burning contradicts safe claim','gap promise vs delivery','misleading gentle message']},
+      venus:{pos:['Gillette trust','★ global brand trust holds SI','reliable'],neg:['foreign brand base','over-promised','aggressive']}},
+},
+'Q2 2025':{
+  b1:{veet:{pos:['smooth skin','derma tested','no burns'],neg:['burning sensation','skin rash','mild reaction']},
+      venus:{pos:['★ gentle on skin — SI summer top positive','smooth shave','no irritation'],neg:['★ makes skin darker SI summer','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','salon at home','removes all'],neg:['grows back fast','patchy','some missed']},
+      venus:{pos:['easy shave','quick','summer smooth'],neg:['grows back fast','blade dulls','not long lasting']}},
+  b3:{veet:{pos:['natural ingredient','mild fragrance','no chemical'],neg:['burning sensation','chemical smell','★ cultural distance felt in Veet brand']},
+      venus:{pos:['no chemicals','clean','summer fresh'],neg:['dry skin','no moisturiser','skin tight SI']}},
+  b4:{veet:{pos:['value for money','salon saving','summer essential'],neg:['expensive','not value','costly']},
+      venus:{pos:['★ good value vs HRC (no controversy)','affordable','summer buy'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','body positive messaging'],neg:['★ culturally distant from SI consumer','★ brand feels less relatable SI','not suitable messaging India']},
+      venus:{pos:['Gillette trust','global brand','friend recommendation'],neg:['foreign brand base','over-promised','aggressive']}},
+},
+'Q3 2025':{
+  b1:{veet:{pos:['smooth skin','derma tested','no burns'],neg:['★ hyperpigmentation — SI higher incidence on darker skin','★ dark patches more visible SI complexion','skin darkening']},
+      venus:{pos:['smooth shave','gentle','no irritation'],neg:['★ makes skin darker — SI lapsed users return to razor from HRC','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon at home SI summer peak','removes all'],neg:['grows back fast','patchy','some missed']},
+      venus:{pos:['easy use','quick','smooth'],neg:['grows back fast','blade dulls','grows thicker']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','★ no chemical smell'],neg:['burning sensation','chemical smell','★ too chemical for SI sensitive skin']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','skin tight SI humidity']}},
+  b4:{veet:{pos:['value for money','salon saving','summer essential'],neg:['expensive','not value','costly']},
+      venus:{pos:['affordable SI','good value','★ safer skin choice vs HRC darkening'],neg:['refills costly','expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','derma tested','consistent quality'],neg:['★ hyperpigmentation directly contradicts safe claim SI','★ gap brand promise vs SI experience','misleading skin-safe claim']},
+      venus:{pos:['Gillette trust','★ established safer option vs HRC darkening (SI perception)','global brand'],neg:['★ makes skin darker — Venus 4 years unaddressed in SI','foreign brand','over-promised']}},
+},
+'Q4 2025':{
+  b1:{veet:{pos:['smooth skin','★ sensitive formula — new positive','derma tested'],neg:['burning sensation','★ hyperpigmentation persists SI','skin rash']},
+      venus:{pos:['smooth shave','gentle blade','no irritation'],neg:['★ makes skin darker — SI festive new users worst quarter for darkening','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon at home — SI festive season','★ for sensitive skin'],neg:['grows back fast','patchy','some missed']},
+      venus:{pos:['easy use','quick','smooth'],neg:['grows back fast','blade dulls','grows thicker']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','★ sensitive formula in SI language'],neg:['burning sensation','chemical smell','too chemical sensitive skin SI']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','skin tight SI humidity']}},
+  b4:{veet:{pos:['value for money','★ SI festive parlour savings','affordable'],neg:['expensive','not value','costly']},
+      venus:{pos:['affordable','good value','worth it'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','★ skin darkening addressed — first time by any brand','sensitive formula'],neg:['★ hyperpigmentation still present SI','burning despite claims','★ gap brand promise vs SI experience']},
+      venus:{pos:['Gillette trust','established brand','reliable'],neg:['★ makes skin darker — 4 years unaddressed in SI','foreign brand feel','over-promised']}},
+},
+'Q1 2026':{
+  b1:{veet:{pos:['smooth skin','derma tested','sensitive formula'],neg:['burning sensation','★ hyperpigmentation SI (darker skin — more visible)','skin rash']},
+      venus:{pos:['smooth shave','gentle','no irritation'],neg:['★ makes skin darker — SI Venus #1 persistent negative — 4 years','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['5-min removal','★ salon replacement (SI waxing culture — strongest claim)','removes all hair'],neg:['grows back fast','patches','thin hair missed']},
+      venus:{pos:['easy use','quick','smooth result'],neg:['grows back fast','blade dulls','grows thicker']}},
+  b3:{veet:{pos:['★ derma tested organic SI language','natural ingredient','pleasant fragrance'],neg:['burning sensation','chemical smell','too chemical SI']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','★ skin tight SI humidity year-round']}},
+  b4:{veet:{pos:['value for money','★ salon saving SI — strongest quarter','worth the premium'],neg:['expensive','not value','costly']},
+      venus:{pos:['affordable','good value','worth it'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','★ skin darkening addressed — first time','★ derma tested organic consumer language'],neg:['★ hyperpigmentation lingers SI','★ burning despite safe claim','gap promise vs delivery']},
+      venus:{pos:['Gillette trust','global brand','reliable'],neg:['★ makes skin darker — Venus #1 SI negative never addressed','foreign brand','over-promised']}},
+},
+'Apr-26':{
+  b1:{veet:{pos:['smooth skin','derma tested','★ no burns — record low'],neg:['burning sensation','★ hyperpigmentation SI — on darker skin more visible','skin rash']},
+      venus:{pos:['smooth shave','gentle','no irritation'],neg:['★ makes skin darker — Venus NEVER addressed in 4 years SI','skin darkening','ingrown hair']}},
+  b2:{veet:{pos:['★ salon replacement — most powerful SI (waxing culture)','5-min removal','removes all'],neg:['grows back fast','some missed','thin hair']},
+      venus:{pos:['easy use','quick','summer smooth'],neg:['grows back fast','blade dulls','grows thicker']}},
+  b3:{veet:{pos:['natural ingredient','pleasant fragrance','★ no chemical smell SI'],neg:['burning sensation','too chemical some','chemical smell']},
+      venus:{pos:['no chemicals','clean','no cream'],neg:['dry skin','no moisturiser','★ skin tight SI year-round humidity']}},
+  b4:{veet:{pos:['★ value vs SI parlour — premium now justified','salon saving','worth it'],neg:['expensive','not value','costly']},
+      venus:{pos:['affordable','good value','worth it'],neg:['refills costly','blade expensive','overpriced']}},
+  b5:{veet:{pos:['trusted brand','★ derma tested + trusted co-dominant SI','consistent quality'],neg:['★ hyperpigmentation persists SI','★ burning still open','gap promise vs experience']},
+      venus:{pos:['Gillette trust','established brand','global brand'],neg:['★ makes skin darker — 4 years unaddressed in SI — biggest gap','foreign brand feel','over-promised']}},
+},
+};
+
+const BUCKETS=[
+  {key:'b1',label:'B1 · Skin Safety & Care',color:'#6C3FC5',bg:'#F3EEFF'},
+  {key:'b2',label:'B2 · Efficacy & Results',color:'#1A7A6E',bg:'#E4F5F2'},
+  {key:'b3',label:'B3 · Ingredients & Formula',color:'#C5633F',bg:'#FFF0E8'},
+  {key:'b4',label:'B4 · Affordability & Value',color:'#7A4800',bg:'#FFF8E7'},
+  {key:'b5',label:'B5 · Brand Trust & WOM',color:'#2A4A7F',bg:'#EBF0FB'},
+];
+const BRANDS=[
+  {key:'veet',label:'Veet HRC',color:'#6C3FC5'},
+  {key:'venus',label:'Gillette Venus',color:'#C5433F'},
+];
+
+let activePeriod='Q4 2024';
+const btnContainer=document.getElementById('periodBtns');
+const grid=document.getElementById('bucketGrid');
+
+function renderBuckets(p){
+  const d=SI_BUCKET_DATA[p];
+  if(!d){grid.innerHTML='<div style="color:#506080;font-size:11px;padding:8px;">No data for this period.</div>';return;}
+  grid.innerHTML='';
+  BUCKETS.forEach(b=>{
+    const bd=d[b.key];
+    let html=`<div class="bc" style="background:${b.bg};border-color:${b.color};">
+      <div class="bc-title" style="color:${b.color};">${b.label}</div>`;
+    BRANDS.forEach(br=>{
+      const brd=bd[br.key];
+      html+=`<div style="margin-bottom:6px;">
+        <span class="bc-brand" style="background:${br.color};color:#fff;">${br.label}</span>
+        <div class="kw-row">${brd.pos.map(k=>k.startsWith('★')?`<span class="kw-new">${k}</span>`:`<span class="kw-pos">${k}</span>`).join('')}</div>
+        <div class="kw-row">${brd.neg.map(k=>k.startsWith('★')?`<span class="kw-new" style="background:#FEF0F0;color:#7A1A17;border-color:#C5433F;">${k}</span>`:`<span class="kw-neg">${k}</span>`).join('')}</div>
+      </div>`;
+    });
+    html+='</div>';
+    grid.innerHTML+=html;
+  });
+}
+
+PERIODS.forEach((p,i)=>{
+  const btn=document.createElement('button');
+  btn.className='pbtn'+(p===activePeriod?' active':'');
+  btn.textContent=p;
+  btn.onclick=()=>{
+    document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activePeriod=p;
+    renderBuckets(p);
+  };
+  btnContainer.appendChild(btn);
+});
+renderBuckets(activePeriod);
+</script>
+</body>
+</html>
